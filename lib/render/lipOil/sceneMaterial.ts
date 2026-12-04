@@ -1,13 +1,13 @@
-export const LIP_MATERIAL_REVISION = "oil-soft-light-4";
+export const LIP_MATERIAL_REVISION = "oil-thin-tint-5";
 
 type ThreeModule = typeof import("three");
 
 /** Shared by live camera and recorded-frame replay. */
 export function createLipMaterial(THREE: ThreeModule, color: string) {
   const material = new THREE.MeshPhysicalMaterial({
-    specularIntensity: .25,
-    color, roughness: .48, metalness: 0, clearcoat: 1,
-    clearcoatRoughness: .24, ior: 1.45, side: THREE.FrontSide,
+    specularIntensity: .30,
+    color, roughness: .40, metalness: 0, clearcoat: 1,
+    clearcoatRoughness: .22, ior: 1.45, side: THREE.FrontSide,
   });
   // Calibrated pigment receives uniform neutral irradiance. Direct lights
   // still generate the physical specular and clearcoat, but cannot repaint the

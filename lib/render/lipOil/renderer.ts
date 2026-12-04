@@ -12,7 +12,7 @@ export function createLipOilRenderer(THREE: typeof import("three")) {
   const scene = new THREE.Scene();
   const base = document.createElement("canvas");
   const baseCtx = base.getContext("2d")!;
-  const texture = new THREE.CanvasTexture(base);texture.colorSpace=THREE.SRGBColorSpace;
+  let texture = new THREE.CanvasTexture(base);texture.colorSpace=THREE.SRGBColorSpace;
   scene.background=texture;
   const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,10000);camera.position.z=2000;
   const material=createLipMaterial(THREE,"#a53a39");
@@ -29,6 +29,10 @@ export function createLipOilRenderer(THREE: typeof import("three")) {
       width: number, height: number, color: string) {
       if(base.width!==width||base.height!==height){
         base.width=width;base.height=height;renderer.setSize(width,height,false);
+        // A resized camera canvas needs fresh texture storage on WebKit.
+        // Keep background and lip substrate bound to that same current frame.
+        texture.dispose();texture=new THREE.CanvasTexture(base);texture.colorSpace=THREE.SRGBColorSpace;
+        scene.background=texture;detail.setTexture(texture);
         camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;camera.updateProjectionMatrix();
       }
       baseCtx.drawImage(image,0,0,width,height);texture.needsUpdate=true;

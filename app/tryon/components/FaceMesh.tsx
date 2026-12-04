@@ -1753,9 +1753,9 @@ export default function FaceMeshComponent({
         ? etherealExposure.update(sourceCanvas, rawLandmarks, performance.now(), isUsingFrozenFrame)
         : 1;
       const compareOriginalCamera = etherealCompareEnabled && compareRawCameraRef.current;
-      if (beautyFilterRef.current && !isLipBloom && !isEthereal) {
+      if (beautyFilterRef.current && !compareOriginalCamera) {
         try {
-          beautyFilterRef.current.processFrame(sourceCanvas);
+          beautyFilterRef.current.processFrame(sourceCanvas, {}, 0, rawLandmarks);
 
           cameraFrameCanvas =
             beautyFilterRef.current.getRenderedWebGLCanvas();
@@ -1821,7 +1821,7 @@ export default function FaceMeshComponent({
         // Draw even without a face: camera presentation must continue on loss.
         drawTone(makeupBaseCtx, rawLandmarks || [], currentProductData,
           frameWidth, frameHeight, hexToRgba, 1, undefined, {
-            renderer: etherealRenderer, source: sourceCanvas,
+            renderer: etherealRenderer, source: cameraFrameCanvas,
             exposureGain: compareOriginalCamera ? 1 : exposureGain,
             enabled: !etherealCompareEnabled || compareProductEnabledRef.current,
             frozen: isUsingFrozenFrame, timestampMs: performance.now(),
@@ -2339,6 +2339,7 @@ export default function FaceMeshComponent({
       {/* CANVAS (visible layer with makeup) */}
       <canvas
         ref={canvasRef}
+        style={{ transform: "scaleX(-1)" }}
         className="
         absolute inset-0
         w-full h-full

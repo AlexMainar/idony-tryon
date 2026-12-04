@@ -1,20 +1,20 @@
 {
   "flush_bloom_stick": {
     "display_name": "Flush & Bloom Stick - Temptation",
-    "color": "#af4c76",
+    "color": "#bb465c",
     "opacity": 0.6,
     "optical_profile": {
       "finish": "balmy_blush",
-      "display_color": "#af4c76",
-      "deposit_color": "#af4c76",
+      "display_color": "#bb465c",
+      "deposit_color": "#bb465c",
       "areas": {
         "cheek": {
           "veil": {
-            "color": "#af4c76",
+            "color": "#bb465c",
             "strength": 0.28
           },
           "body": {
-            "color": "#af4c76",
+            "color": "#bb465c",
             "strength": 0.18
           }
         }
@@ -196,12 +196,12 @@
   },
   "dream_paint_bronzer": {
     "display_name": "Dream Paint Bronzer - Sugar Caine",
-    "color": "#b47862",
+    "color": "#8c5145",
     "opacity": 0.48,
     "optical_profile": {
       "finish": "soft_matte_bronzer",
-      "display_color": "#b47862",
-      "deposit_color": "#b47862",
+      "display_color": "#8c5145",
+      "deposit_color": "#8c5145",
       "light_adaptation": 0.25,
       "chroma_strength": 0.84,
       "luma_delta": -0.026,
@@ -209,8 +209,8 @@
       "areas": {
         "cheek": {
           "veil": {
-            "color": "#b57962",
-            "strength": 0.035,
+            "color": "#8c5145",
+            "strength": 0.1,
             "response_floor": 0.62,
             "response_influence": 0.04,
             "chroma_strength": 0.38,
@@ -218,8 +218,8 @@
             "luma_influence": 0.35
           },
           "body": {
-            "color": "#b57962",
-            "strength": 0.3,
+            "color": "#8c5145",
+            "strength": 0.25,
             "response_floor": 0.48,
             "response_influence": 0.16,
             "chroma_strength": 0.88,
@@ -227,86 +227,13 @@
             "luma_influence": 0.78
           },
           "contour": {
-            "color": "#a56f5a",
-            "strength": 0.2,
+            "color": "#8c5145",
+            "strength": 0.07,
             "response_floor": 0.6,
             "response_influence": 0.14,
             "chroma_strength": 0.92,
             "luma_delta": -0.04,
             "luma_influence": 0.85
-          }
-        },
-        "temple": {
-          "body": {
-            "color": "#b57a63",
-            "strength": 0.22,
-            "response_floor": 0.42,
-            "response_influence": 0.24
-          },
-          "core": {
-            "color": "#b57a63",
-            "strength": 0.08,
-            "response_floor": 0.52,
-            "response_influence": 0.18
-          },
-          "contour": {
-            "color": "#a56f5a",
-            "strength": 0.14,
-            "response_floor": 0.58,
-            "response_influence": 0.14
-          }
-        },
-        "nose_contour": {
-          "contour": {
-            "color": "#ab735e",
-            "strength": 0.075,
-            "response_floor": 0.5,
-            "response_influence": 0.24,
-            "chroma_strength": 0.62,
-            "luma_delta": -0.012,
-            "luma_influence": 0.45
-          }
-        },
-        "eyelid": {
-          "body": {
-            "color": "#b57962",
-            "strength": 0.14,
-            "response_floor": 0.44,
-            "response_influence": 0.22
-          },
-          "core": {
-            "color": "#b57962",
-            "strength": 0.05,
-            "response_floor": 0.54,
-            "response_influence": 0.18
-          }
-        },
-        "lip": {
-          "body": {
-            "color": "#b37861",
-            "strength": 0.22,
-            "response_floor": 0.46,
-            "response_influence": 0.2
-          },
-          "contour": {
-            "color": "#a8705b",
-            "strength": 0.1,
-            "response_floor": 0.58,
-            "response_influence": 0.14
-          }
-        },
-        "generic": {
-          "body": {
-            "color": "#b47862",
-            "strength": 0.19,
-            "response_floor": 0.44,
-            "response_influence": 0.22
-          },
-          "core": {
-            "color": "#b47862",
-            "strength": 0.09,
-            "response_floor": 0.54,
-            "response_influence": 0.18
           }
         }
       }
@@ -333,86 +260,6 @@
           280,
           352
         ]
-      ],
-      "nose_contour": [
-        5,
-        51,
-        6,
-        197
-      ],
-      "eyelids": [
-        [
-          33,
-          246,
-          161,
-          160,
-          159,
-          158,
-          157,
-          173
-        ],
-        [
-          263,
-          466,
-          388,
-          387,
-          386,
-          385,
-          384,
-          398
-        ]
-      ],
-      "lips_outer": [
-        61,
-        185,
-        40,
-        39,
-        37,
-        0,
-        267,
-        269,
-        270,
-        409,
-        291,
-        375,
-        321,
-        405,
-        314,
-        17,
-        84,
-        181,
-        91,
-        146
-      ],
-      "lips_inner": [
-        78,
-        191,
-        80,
-        81,
-        82,
-        13,
-        312,
-        311,
-        310,
-        415,
-        308,
-        324,
-        318,
-        402,
-        317,
-        14,
-        87,
-        178,
-        88,
-        95
-      ],
-      "temples": [
-        400,
-        379,
-        365,
-        397,
-        288,
-        361
       ]
     }
   },

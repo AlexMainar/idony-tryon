@@ -6,13 +6,14 @@ export function addLipCameraDetail(
   material: import("three").MeshPhysicalMaterial,
   texture: import("three").Texture,
 ) {
+  const cameraFrame = { value: texture };
   const frameSize = { value: { x: 1, y: 1 } };
   const strength = { value: 1 };
   const previousCompile = material.onBeforeCompile;
   const previousKey = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     previousCompile.call(material, shader, renderer);
-    shader.uniforms.lipCameraFrame = { value: texture };
+    shader.uniforms.lipCameraFrame = cameraFrame;
     shader.uniforms.lipFrameSize = frameSize;
     shader.uniforms.lipDetailStrength = strength;
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `
@@ -63,9 +64,14 @@ export function addLipCameraDetail(
       // Log contrast suppresses exposure dependence and limits highlights.
       float lipFineContrast = log((lipCenter + 0.015) / (lipLocal + 0.015));
       float lipBroadContrast = log((lipCenter + 0.015) / (lipBroad + 0.015));
-      float lipContrast = clamp(mix(lipFineContrast, lipBroadContrast, 0.35), -0.36, 0.18);
+      float lipContrast = clamp(mix(lipFineContrast, lipBroadContrast, 0.35), -0.48, 0.30);
       float lipDetail = exp(lipContrast);
-      diffuseColor.rgb *= mix(1.0, lipDetail, lipDetailStrength);
+      // A thin tint retains the camera substrate INSIDE the same material.
+      // The coating remains fully reflective; only pigment coverage changes.
+      vec3 lipSubstrate = texture2D(lipCameraFrame, lipUV).rgb;
+      vec3 lipTint = diffuseColor.rgb * lipDetail;
+      diffuseColor.rgb = mix(diffuseColor.rgb,
+        mix(lipSubstrate, lipTint, 0.72), lipDetailStrength);
       // Keep texture-derived normals away from the silhouette/cavity, where
       // camera luminance describes occlusion rather than surface relief.
       float lipDetailInterior = smoothstep(0.4, 2.0, min(vLipEdgeDistance.x, vLipEdgeDistance.y))
@@ -95,8 +101,9 @@ export function addLipCameraDetail(
       #endif
     `);
   };
-  material.customProgramCacheKey = () => `${previousKey}-camera-surface-detail-v5`;
+  material.customProgramCacheKey = () => `${previousKey}-camera-thin-tint-v6`;
   return {
+    setTexture(value: import("three").Texture) { cameraFrame.value = value; },
     update(width: number, height: number, enabled: boolean) {
       frameSize.value.x = Math.max(1,width); frameSize.value.y = Math.max(1,height);
       strength.value = enabled ? 1 : 0;

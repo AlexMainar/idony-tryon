@@ -30,6 +30,10 @@ for(const tone of lipOilTones){
   detail.update(960,720,true);assert.deepEqual(shader.uniforms.lipFrameSize.value,{x:960,y:720});
   detail.update(720,960,false);assert.deepEqual(shader.uniforms.lipFrameSize.value,{x:720,y:960});
   assert.equal(shader.uniforms.lipDetailStrength.value,0);
+  const resizedFrame = new THREE.Texture();
+  detail.setTexture(resizedFrame);
+  assert.equal(shader.uniforms.lipCameraFrame.value,resizedFrame,'resized camera binds the current substrate without recompiling');
+  resizedFrame.dispose();
   edge.setEnabled(false);assert.equal(shader.uniforms.lipIntegration.value,0);
   assert.equal(material.clearcoat,1,'texture toggle cannot remove physical coating');
   material.dispose();texture.dispose();

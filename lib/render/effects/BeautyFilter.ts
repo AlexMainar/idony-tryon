@@ -1,3 +1,6 @@
+import type { RenderLandmark } from "@/lib/render/landmarks";
+import { beautyRegions } from "./beautyRegions";
+
 /**
  * BeautyFilter - WebGL-based real-time facial beauty pass
  *
@@ -60,6 +63,18 @@ const fragmentShader = `
   uniform float uShadowLift;
   uniform float uLipProtectStrength;
   varying vec2 vTexCoord;
+  uniform float uFaceEnabled;
+  uniform vec4 uFace;
+  uniform vec4 uLeftEye;
+  uniform vec4 uRightEye;
+  uniform vec4 uMouth;
+  uniform vec2 uFaceRotation;
+
+  float regionMask(vec4 ellipse, float inner) {
+    vec2 p = vTexCoord / uTexelSize - ellipse.xy;
+    vec2 local = vec2(dot(p, uFaceRotation), dot(p, vec2(-uFaceRotation.y, uFaceRotation.x)));
+    return 1.0 - smoothstep(inner, 1.0, length(local / ellipse.zw));
+  }
 
   // Convert RGB to luminance (perceptually accurate, skin texture weighted)
   float getLuminance(vec3 color) {
@@ -136,6 +151,9 @@ const fragmentShader = `
       gl_FragColor = vec4(centerColor * gain, alpha);
       return;
     }
+    float features = max(max(regionMask(uLeftEye, 0.72), regionMask(uRightEye, 0.72)), regionMask(uMouth, 0.82));
+    float faceMask = uFaceEnabled * regionMask(uFace, 0.72) * (1.0 - features);
+    if (faceMask <= 0.0) { gl_FragColor = centerSample; return; }
     float centerLum = getLuminance(centerColor);
 
     // ===== PILLAR 1: SMOOTH SHADOW MASK (Continuous Fade) =====
@@ -237,7 +255,7 @@ const fragmentShader = `
 
     vec2 softboxPos = vec2(0.36, 0.30);
     float softboxDist = distance(vTexCoord, softboxPos);
-    float softbox = smoothstep(0.82, 0.06, softboxDist);
+    float softbox = 1.0 - smoothstep(0.06, 0.82, softboxDist);
 
     float midtoneMask =
       smoothstep(0.22, 0.55, getLuminance(graded)) *
@@ -246,7 +264,7 @@ const fragmentShader = `
     float shadowMask =
       1.0 - smoothstep(0.14, 0.42, getLuminance(graded));
 
-    vec3 warmLight = vec3(1.0, 0.88, 0.74);
+    vec3 warmLight = vec3(1.0); // Neutral fill: no yellow/orange cast.
 
     graded += warmLight * softbox * midtoneMask * protectedSkinMask * uSoftboxStrength;
     graded += warmLight * softbox * shadowMask * protectedSkinMask * uShadowLift;
@@ -266,7 +284,7 @@ const fragmentShader = `
     hsl.z = min(hsl.z + chromaSoftening * 0.004, 1.0);
     smoothed = mix(smoothed, hslToRgb(hsl), chromaSoftening * 0.65);
 
-    gl_FragColor = vec4(smoothed, alpha);
+    gl_FragColor = vec4(mix(centerColor, smoothed, faceMask), alpha);
   }
 `;
 
@@ -423,7 +441,8 @@ export class BeautyFilter {
   processFrame(
     canvas: HTMLCanvasElement,
     params: Partial<BeautyFilterParams> = {},
-    neutralExposureGain = 0
+    neutralExposureGain = 0,
+    landmarks?: RenderLandmark[] | null
   ): void {
     const finalParams = { ...defaultParams, ...params };
 
@@ -486,6 +505,18 @@ export class BeautyFilter {
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.texCoordBuffer);
     this.gl.vertexAttribPointer(texLoc, 2, this.gl.FLOAT, false, 0, 0);
     this.gl.enableVertexAttribArray(texLoc);
+
+    // Face-only treatment before makeup. Eyes and the complete mouth retain
+    // their real texture/color; tracking always reads the untreated frame.
+    const regions = beautyRegions(landmarks, canvas.width, canvas.height);
+    this.gl.uniform1f(this.gl.getUniformLocation(this.program, "uFaceEnabled"), regions ? 1 : 0);
+    for (const [name, region] of [
+      ["uFace", regions?.face], ["uLeftEye", regions?.leftEye],
+      ["uRightEye", regions?.rightEye], ["uMouth", regions?.mouth],
+    ] as const) {
+      this.gl.uniform4f(this.gl.getUniformLocation(this.program, name), ...(region ?? [0, 0, 1, 1] as const));
+    }
+    this.gl.uniform2f(this.gl.getUniformLocation(this.program, "uFaceRotation"), ...(regions?.rotation ?? [1, 0] as const));
 
     // Set uniforms
     this.gl.uniform1f(

@@ -45,7 +45,7 @@ for (const mode of ['desktop', 'mobile']) {
     assert.equal(renderCalls[0][0], expected, id);
   }
 }
-for (const [id, color] of [['clover_club', '#a53a39'], ['barbados', '#84362c'], ['ruby_vice', '#9b282f']]) {
+for (const [id, color] of [['clover_club', '#bd4f59'], ['barbados', '#a05043'], ['ruby_vice', '#d5143c']]) {
   assert.equal(getLipOilColor(catalog['lip_bloom_' + id]), color);
 }
 assert.throws(() => applyTone(ctx, [], catalog.lip_bloom_clover_club, 960, 720, () => ''), /3D/);
@@ -53,4 +53,4 @@ assert.equal(depth, 0, 'restore even when a material is unavailable');
 assert.throws(() => applyTone(ctx, [], catalog.ethereal_luminizer, 960, 720, () => ''), /Ethereal/);
 assert.equal(depth, 0, 'restore when Ethereal is unavailable; no old white overlay fallback');
 assert(![...loaded.keys()].some(file => file.includes('/desktop/')), 'no desktop renderer dependency');
-console.log('12 tones × mouse/touch: one mobile route, Ethereal surface only with the same frame/exposure, approved oil colors, canvas state restored.');
+console.log('12 tones × mouse/touch: one mobile route, Ethereal surface only with the same frame/exposure, marketing review oil colors, canvas state restored.');

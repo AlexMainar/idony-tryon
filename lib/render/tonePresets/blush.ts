@@ -1,3 +1,4 @@
+import { cheekPlacement, complexionFaceFrame, type FaceFrame } from "@/lib/render/complexion/placement";
 import {
   type DepositFieldLayer,
   renderDepositRgbLayers,
@@ -446,12 +447,14 @@ const renderCheekDepositBlush = (
   faceCenterX: number,
   productData: ProductToneData,
   baseOpacity: number,
-  finish: BlushFinish
+  finish: BlushFinish,
+  frame: FaceFrame | null
 ) => {
   const side = built.centerX < faceCenterX ? -1 : 1;
   const outerX = side < 0 ? built.minX : built.maxX;
   const innerX = side < 0 ? built.maxX : built.minX;
-  const rotation = side < 0 ? 0.54 : -0.54;
+  const placement = frame ? cheekPlacement(built.points, frame, finish === "dream_paint" ? "blush" : "flush") : null;
+  const rotation = placement?.rotation ?? (side < 0 ? 0.34 : -0.34);
   const opacityScale = getBlushOpacityScale(baseOpacity, finish);
   const depositColor = resolveOpticalDepositColor(productData);
 
@@ -468,11 +471,11 @@ const renderCheekDepositBlush = (
   });
 
   const veilDepositLayer: DepositFieldLayer = {
-    centerX: lerp(innerX, outerX, isDreamPaint ? 0.58 : 0.56),
-    centerY: veilY,
-    radiusX: built.areaWidth * (isDreamPaint ? 0.94 : 0.92),
-    radiusY: built.areaHeight * (isDreamPaint ? 0.66 : 0.58),
-    lowerRadiusY: built.areaHeight * (isDreamPaint ? 0.8 : 0.72),
+    centerX: placement?.centerX ?? lerp(innerX, outerX, 0.56),
+    centerY: placement?.centerY ?? veilY,
+    radiusX: (placement?.width ?? built.areaWidth) * 0.82,
+    radiusY: (placement?.height ?? built.areaHeight) * 0.44,
+    lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.62,
     rotation,
     strength: veilLayer.strength * opacityScale,
     radiusScale: 2,
@@ -480,11 +483,11 @@ const renderCheekDepositBlush = (
     responseInfluence: veilLayer.responseInfluence,
   };
   const bodyDepositLayer: DepositFieldLayer = {
-    centerX: lerp(innerX, outerX, isDreamPaint ? 0.64 : 0.58),
-    centerY: bodyY,
-    radiusX: built.areaWidth * (isDreamPaint ? 0.46 : 0.42),
-    radiusY: built.areaHeight * (isDreamPaint ? 0.32 : 0.28),
-    lowerRadiusY: built.areaHeight * (isDreamPaint ? 0.38 : 0.34),
+    centerX: placement?.centerX ?? lerp(innerX, outerX, 0.58),
+    centerY: placement?.centerY ?? bodyY,
+    radiusX: (placement?.width ?? built.areaWidth) * 0.42,
+    radiusY: (placement?.height ?? built.areaHeight) * 0.28,
+    lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.34,
     rotation,
     strength: bodyLayer.strength * opacityScale,
     radiusScale: 2,
@@ -640,6 +643,7 @@ const renderUnifiedBlushDeposit = (
           height
         ),
       ].filter(Boolean) as BuiltArea[];
+  const frame = complexionFaceFrame(landmarks, width, height);
   cheekAreas.forEach((built) => {
     renderCheekDepositBlush(
       ctx,
@@ -647,27 +651,27 @@ const renderUnifiedBlushDeposit = (
       faceCenterX,
       productData,
       baseOpacity,
-      finish
+      finish,
+      frame
     );
   });
 
   if (debugMode === "deposit_rgb") return;
 
   const opacityScale = getBlushOpacityScale(baseOpacity, finish);
-  const noseRegion = normalizeRegion(productData.regions["nose"]);
-  if (noseRegion) {
-    const noseBuilt = buildAreaPath(noseRegion, landmarks, width, height);
-    if (noseBuilt) {
-      renderSoftDepositBlushArea(ctx, noseBuilt, depositColor, 0.1 * opacityScale, {
-        centerY: lerp(noseBuilt.minY, noseBuilt.maxY, 0.44),
-        radiusX: noseBuilt.areaWidth * 0.7,
-        radiusY: noseBuilt.areaHeight * 0.52,
-        coreStrength: 0.04 * opacityScale,
-        coreRadiusX: noseBuilt.areaWidth * 0.32,
-        coreRadiusY: noseBuilt.areaHeight * 0.22,
-        clipToPath: true,
-      });
-    }
+  const bridge = landmarks[5], tip = landmarks[4], leftNose = landmarks[98], rightNose = landmarks[327];
+  if (bridge && tip && leftNose && rightNose) {
+    const noseWidth = Math.hypot((rightNose.x - leftNose.x) * width, (rightNose.y - leftNose.y) * height);
+    const noseHeight = Math.max(noseWidth * .65, Math.hypot((tip.x - bridge.x) * width, (tip.y - bridge.y) * height));
+    renderDepositRgbLayers(ctx, depositColor, [{
+      centerX: (bridge.x * .35 + tip.x * .65) * width,
+      centerY: (bridge.y * .35 + tip.y * .65) * height,
+      radiusX: noseWidth * .46, radiusY: noseHeight * .7,
+      rotation: frame?.roll ?? 0, strength: .10 * opacityScale,
+      radiusScale: 2.5,
+      // An uncut Gaussian fades to skin; polygon clipping made visible bars.
+      clipToPath: false,
+    }]);
   }
 
   Object.entries(productData.regions ?? {}).forEach(([name, region]) => {
@@ -675,6 +679,7 @@ const renderUnifiedBlushDeposit = (
       name === "cheeks" ||
       name === "cheekbones" ||
       name === "nose" ||
+      name === "nose_contour" ||
       name === "lips_outer" ||
       name === "lips_inner"
     ) {

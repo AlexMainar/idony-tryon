@@ -1,3 +1,4 @@
+import { cheekPlacement, complexionFaceFrame, type FaceFrame } from "@/lib/render/complexion/placement";
 import {
   type DepositFieldLayer,
   renderDepositRgbLayers,
@@ -807,28 +808,30 @@ const renderCheekBronzerDeposit = (
   built: BuiltArea,
   faceCenterX: number,
   productData: ProductToneData,
-  baseOpacity: number
+  baseOpacity: number,
+  frame: FaceFrame | null
 ) => {
   const side = built.centerX < faceCenterX ? -1 : 1;
   const outerX = side < 0 ? built.minX : built.maxX;
   const innerX = side < 0 ? built.maxX : built.minX;
-  const rotation = side < 0 ? 0.58 : -0.58;
+  const placement = frame ? cheekPlacement(built.points, frame, "bronzer") : null;
+  const rotation = placement?.rotation ?? (side < 0 ? 0.38 : -0.38);
   const opacityScale = getBronzerOpacityScale(baseOpacity);
   const productColor = productData.color;
   const veilLayer = resolveOpticalLayer(productData, "cheek", "veil", {
-    color: mixHexColors(productColor, "#d6a98a", 0.16),
+    color: productColor,
     strength: 0.18,
     responseFloor: 0.34,
     responseInfluence: 0.28,
   });
   const bodyLayer = resolveOpticalLayer(productData, "cheek", "body", {
-    color: mixHexColors(productColor, "#bb8364", 0.08),
+    color: productColor,
     strength: 0.28,
     responseFloor: 0.48,
     responseInfluence: 0.2,
   });
   const contourLayer = resolveOpticalLayer(productData, "cheek", "contour", {
-    color: mixHexColors(productColor, "#7a5545", 0.26),
+    color: productColor,
     strength: 0.2,
     responseFloor: 0.6,
     responseInfluence: 0.14,
@@ -839,11 +842,11 @@ const renderCheekBronzerDeposit = (
     veilLayer.color,
     [
       {
-        centerX: lerp(innerX, outerX, 0.54),
-        centerY: lerp(built.minY, built.maxY, 0.48),
-        radiusX: built.areaWidth * 0.76,
-        radiusY: built.areaHeight * 0.42,
-        lowerRadiusY: built.areaHeight * 0.54,
+        centerX: placement?.centerX ?? lerp(innerX, outerX, 0.54),
+        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.48),
+        radiusX: (placement?.width ?? built.areaWidth) * 0.76,
+        radiusY: (placement?.height ?? built.areaHeight) * 0.3,
+        lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.38,
         rotation,
         strength: veilLayer.strength * opacityScale,
         radiusScale: 1.45,
@@ -858,11 +861,11 @@ const renderCheekBronzerDeposit = (
     bodyLayer.color,
     [
       {
-        centerX: lerp(innerX, outerX, 0.58),
-        centerY: lerp(built.minY, built.maxY, 0.48),
-        radiusX: built.areaWidth * 0.72,
-        radiusY: built.areaHeight * 0.4,
-        lowerRadiusY: built.areaHeight * 0.52,
+        centerX: placement?.centerX ?? lerp(innerX, outerX, 0.58),
+        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.48),
+        radiusX: (placement?.width ?? built.areaWidth) * 0.72,
+        radiusY: (placement?.height ?? built.areaHeight) * 0.24,
+        lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.32,
         rotation,
         strength: bodyLayer.strength * opacityScale,
         radiusScale: 1.5,
@@ -877,11 +880,11 @@ const renderCheekBronzerDeposit = (
     contourLayer.color,
     [
       {
-        centerX: lerp(innerX, outerX, 0.68),
-        centerY: lerp(built.minY, built.maxY, 0.5),
-        radiusX: built.areaWidth * 0.42,
-        radiusY: built.areaHeight * 0.24,
-        lowerRadiusY: built.areaHeight * 0.3,
+        centerX: placement?.centerX ?? lerp(innerX, outerX, 0.68),
+        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.5),
+        radiusX: (placement?.width ?? built.areaWidth) * 0.42,
+        radiusY: (placement?.height ?? built.areaHeight) * 0.24,
+        lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.3,
         rotation,
         strength: contourLayer.strength * opacityScale,
         radiusScale: 1.45,
@@ -1148,6 +1151,7 @@ const renderUnifiedBronzerDeposit = (
   faceCenterX: number,
   baseOpacity: number
 ) => {
+  const frame = complexionFaceFrame(landmarks, width, height);
   if (productData.regions.cheekbones) {
     const cheekboneRegions = buildRegionVariants("cheekbones", productData.regions.cheekbones);
     const bronzerCheekAreas = cheekboneRegions.length
@@ -1178,66 +1182,17 @@ const renderUnifiedBronzerDeposit = (
     bronzerCheekAreas.forEach((built) => {
       renderCheekBronzerDeposit(
         ctx,
-        expandCheekBronzerArea(built, faceCenterX),
+        built,
         faceCenterX,
         productData,
-        baseOpacity
+        baseOpacity,
+        frame
       );
     });
   }
 
-  const templeRegions = productData.regions.temples
-    ? buildRegionVariants("temples", productData.regions.temples)
-    : [];
-  const bronzerTempleAreas = templeRegions.length
-    ? templeRegions
-        .map((indices) => buildAreaPath(indices, landmarks, width, height))
-        .filter(Boolean) as BuiltArea[]
-    : [
-        buildTempleArea(BRONZER_TEMPLE_AREAS.left, landmarks, width, height, faceCenterX),
-        buildTempleArea(BRONZER_TEMPLE_AREAS.right, landmarks, width, height, faceCenterX),
-      ].filter(Boolean) as BuiltArea[];
-
-  bronzerTempleAreas.forEach((built) => {
-    renderTempleBronzerDeposit(
-      ctx,
-      expandTempleBronzerArea(built, faceCenterX),
-      faceCenterX,
-      productData,
-      baseOpacity
-    );
-  });
-
-  const lipOuter = normalizeRegionPolygons(productData.regions.lips_outer)[0];
-  const lipInner = normalizeRegionPolygons(productData.regions.lips_inner)[0];
-  const lipOuterBuilt = lipOuter ? buildAreaPath(lipOuter, landmarks, width, height) : null;
-  const lipInnerBuilt = lipInner ? buildAreaPath(lipInner, landmarks, width, height) : null;
-  if (lipOuterBuilt) {
-    renderLipBronzerDeposit(ctx, lipOuterBuilt, lipInnerBuilt, productData, baseOpacity);
-  }
-
-  Object.entries(productData.regions ?? {}).forEach(([name, region]) => {
-    if (name === "cheekbones" || name === "temples" || name === "lips_outer" || name === "lips_inner") {
-      return;
-    }
-
-    buildRegionVariants(name, region).forEach((indices) => {
-      const built = buildAreaPath(indices, landmarks, width, height);
-      if (!built) return;
-
-      if (name === "nose_contour") {
-        renderNoseBronzerDeposit(ctx, built, productData, baseOpacity);
-        return;
-      }
-
-      if (name === "eyelids") {
-        renderEyelidBronzerDeposit(ctx, built, faceCenterX, productData, baseOpacity);
-        return;
-      }
-
-      renderGenericBronzerDeposit(ctx, built, productData, baseOpacity);
-    });
-  });
+  // Cheekbones only: the old "temples" region used mandibular landmarks
+  // (400/379/365/397/288/361), causing the shadow beside/below the mouth.
 };
 
 const renderCheekBronzer = (
