@@ -1,6 +1,6 @@
 # Pendientes del try-on
 
-Actualizado: 4 de diciembre de 2026. **Feedback de marketing completo y primera iteración implementada en DEV**. Alex ha solicitado desplegar esa misma iteración en Tryon LIVE para probarla desde el tema de pruebas. Los puntos de aceptación siguen abiertos hasta la revisión visual en móvil; este despliegue no supone publicar el tema de Shopify ni aprobar los acabados.
+Actualizado: 4 de diciembre de 2026. **La iteración de DEV está desplegada en Tryon LIVE para pruebas**, con la revisión `idony-tryon-preview-ea1c1cd068b2` y el commit de código `ea1c1cd`. Se han verificado el dominio `tryon.idonycosmetics.com`, el mismo JavaScript de la revisión candidata y la selección de los 12 tonos. Los puntos de aceptación siguen abiertos hasta la revisión visual en móvil; este despliegue no publica el tema de Shopify ni aprueba los acabados.
 
 ## Iteración DEV · 17 de noviembre
 
@@ -69,7 +69,7 @@ Referencia recibida el 17/11: `/Users/alexmainarluque/Downloads/WhatsApp Image 2
 - [ ] Retomar el filtro beauty existente, que Alex indica que está actualmente sin actuar; comprobar su estado cuando se autorice la implementación.
 - [ ] Aplicar **suavizado e iluminación de toda la cara en todos los productos**, tomando el efecto del probador de **Violette FR** como referencia visual para mejorar la presentación del resultado.
 
-Feedback recibido el 17/11 y recogida finalizada ese mismo día. Pendiente de implementación junto con las demás correcciones de esta revisión.
+Feedback recibido el 17/11. Implementado en esa iteración y disponible en LIVE de pruebas desde el 4/12; pendiente de validación visual.
 
 ## Cámara · Efecto espejo
 
@@ -77,7 +77,7 @@ Feedback recibido el 17/11 y recogida finalizada ese mismo día. Pendiente de im
 - [ ] Mostrar la imagen como un **espejo en todos los productos**, manteniendo el maquillaje alineado con el rostro durante los movimientos.
 - [ ] Conservar la orientación legible de los textos y controles de la interfaz.
 
-Incidencia añadida el 17/11 tras el cierre inicial del feedback. Pendiente de implementación.
+Incidencia añadida el 17/11. Implementada en esa iteración y disponible en LIVE de pruebas desde el 4/12; pendiente de validación visual.
 
 ## Validación del live de pruebas
 

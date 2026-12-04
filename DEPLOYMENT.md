@@ -45,3 +45,17 @@ gcloud run services update-traffic idony-tryon --project idony-tryon --region eu
 This updates the backend behind the custom domain. Publishing a Shopify theme
 remains a separate step controlled by the store owner. Roll back by assigning
 100 percent to the previous revision recorded in the deployment traffic snapshot.
+
+## Verified LIVE test release · 4 December 2026
+
+- Runtime source commit: `ea1c1cd068b29a8ca90c41b3868ac83da6a38a09`.
+- Serving revision (100%): `idony-tryon-preview-ea1c1cd068b2`.
+- Previous revision for rollback: `idony-tryon-preview-abc7bf07114b`.
+- Cloud Build: `4b38161b-e5ae-41c0-8dff-fc29fed522c6` (`europe-west1`).
+- Container image digest: `sha256:8956a05da5e37c851890afb6e8777587a5f80be7a4bcfcfff7774b916a352557`.
+- Custom domain and candidate both serve `page-b8e1f0bc6f19b2cd.js`, SHA256
+  `0cfe684a3d5c1c4059aae4649292cc27d198fb02706ff6b2799fd6f92665b91a`.
+- Webpack production build, TypeScript and 17 renderer checks passed. All 12
+  Shopify variants resolved to the requested shade through both candidate and
+  custom domain. Camera/makeup appearance still requires the visual review.
+- No Shopify theme was published in this deployment.
