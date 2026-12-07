@@ -59,3 +59,25 @@ remains a separate step controlled by the store owner. Roll back by assigning
   Shopify variants resolved to the requested shade through both candidate and
   custom domain. Camera/makeup appearance still requires the visual review.
 - No Shopify theme was published in this deployment.
+
+## Verified Ethereal mouth correction · 7 December 2026
+
+- Runtime source commit: `d7448804cfd11a72d95a6a9941eeaa0e8ca14620`.
+- Serving revision (100%): `idony-tryon-preview-d7448804cfd1`.
+- Previous revision for rollback: `idony-tryon-preview-ea1c1cd068b2`.
+- Cloud Build: `74cafba2-f181-4431-a386-8e8a6f998b14` (`europe-west1`), successful.
+- Container image digest: `sha256:c84dc6e4ac2475bae80be263f48b543b9c0a74bf9a9da7afddfbcf56dbd104d1`.
+- Custom domain and candidate both serve `page-9f340183e870313d.js`, SHA256
+  `dfc8bfd4819afba8e229ca2ffb4d47d168df3e09477291a45b84f71dd724a89f`.
+- The bundle contains the real lip contour protection; `ethereal-film-09`
+  remains unchanged. Five renderer/geometry checks, the offline WebGL mouth
+  regression and a clean Webpack production build with TypeScript passed.
+- All 12 Shopify variants resolved to the requested shade through candidate and
+  custom domain. Final appearance still requires the visual mobile review.
+- Traffic snapshots: `/tmp/idony-preview.G8hJdq`. Private camera fixtures and
+  review HTML were not included in the source archive. No Shopify theme was published.
+
+Alex then requested that the remaining products be corrected and tested one at a
+time in DEV, with a combined deployment after those corrections. This request
+arrived just after the Ethereal release completed. Do not deploy further
+intermediate corrections during that review cycle.

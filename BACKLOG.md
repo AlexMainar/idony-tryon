@@ -1,6 +1,8 @@
 # Pendientes del try-on
 
-Actualizado: 7 de diciembre de 2026. **La iteración de DEV está desplegada en Tryon LIVE para pruebas**, con la revisión `idony-tryon-preview-ea1c1cd068b2` y el commit de código `ea1c1cd`. Se han verificado el dominio `tryon.idonycosmetics.com`, el mismo JavaScript de la revisión candidata y la selección de los 12 tonos. Marketing ha enviado una nueva revisión del 4/12, recibida el 7/12 y recogida a continuación. Registrar esta revisión no modifica el renderizado ni supone un nuevo despliegue o la publicación del tema de Shopify.
+Actualizado: 7 de diciembre de 2026. **La corrección de la sombra peribucal está desplegada en Tryon LIVE para pruebas**, con la revisión `idony-tryon-preview-d7448804cfd1` y el commit de código `d744880`. Se han verificado el dominio `tryon.idonycosmetics.com`, el mismo JavaScript de la revisión candidata y la selección de los 12 tonos. Marketing ha enviado una nueva revisión del 4/12, recibida el 7/12 y recogida a continuación. La aceptación visual de Ethereal sigue pendiente.
+
+**Flujo acordado después de este despliegue:** corregir y probar los efectos uno a uno en **DEV**. No realizar más despliegues intermedios; publicar el conjunto cuando estén terminadas las correcciones. El despliegue de Ethereal acababa de completarse al recibir esta instrucción. No se ha publicado ningún tema de Shopify.
 
 ## Revisión de marketing · 4 de diciembre, recibida el 7/12
 
@@ -43,7 +45,7 @@ Las secciones siguientes conservan el histórico de implementación y aceptació
 - La protección sigue ahora el contorno exterior real de los labios y la cavidad al abrir la boca, con un borde suave de aproximadamente 1–2 píxeles según el tamaño de la cara. La piel circundante recibe el mismo tratamiento que el resto del rostro.
 - No se ha modificado el material `ethereal-film-09`, su perlado, cobertura, colocación, exposición ni seguimiento. El cambio está en el beauty compartido; también conserva la protección de ojos, los píxeles interiores del labio y el fondo.
 - Validación: regresión WebGL con boca cerrada/abierta y cabeza inclinada, comparación del mismo fotograma guardado antes/después, ausencia de cambio fuera de la zona de boca y comprobación de que Ethereal no añade sombra peribucal. Pruebas de material, exposición, superficie, seguimiento y geometría correctas. Build de producción con Webpack y TypeScript correctos desde una copia limpia; el directorio `.next` local contiene tipos antiguos duplicados y no se ha usado para publicar.
-- [ ] Publicar esta corrección en Tryon LIVE de pruebas; Google pide renovar la sesión antes de desplegar.
+- [x] Corrección publicada en Tryon LIVE de pruebas el 7/12 tras renovar la sesión de Google. Revisión `idony-tryon-preview-d7448804cfd1`, misma huella de JavaScript en candidata y dominio público y selección de los 12 tonos verificada.
 - [ ] Validación final en móvil por Alex/marketing: desaparece el círculo alrededor de la boca y se conserva la luz y el acabado que se valoraron bien. Ethereal queda pendiente de esta aceptación visual, no marcado como terminado por las pruebas automáticas.
 
 ## Iteración DEV · 17 de noviembre
