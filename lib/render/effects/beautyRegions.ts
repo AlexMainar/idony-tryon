@@ -2,6 +2,13 @@ import type { RenderLandmark } from "@/lib/render/landmarks";
 import { complexionFaceFrame } from "@/lib/render/complexion/placement";
 
 type Ellipse = [number, number, number, number];
+// Ordered outer vermilion contour, including the mouth cavity when open.
+// An enlarged mouth ellipse also excludes nearby skin from illumination.
+export const BEAUTY_LIP_CONTOUR = [
+  61, 185, 40, 39, 37, 0, 267, 269, 270, 409,
+  291, 375, 321, 405, 314, 17, 84, 181, 91, 146,
+] as const;
+
 export function beautyRegions(points: RenderLandmark[] | null | undefined, width: number, height: number) {
   if (!points) return null;
   const frame = complexionFaceFrame(points, width, height);
@@ -26,7 +33,14 @@ export function beautyRegions(points: RenderLandmark[] | null | undefined, width
   const face = ellipse([10, 152, 234, 454], 1.06, 1.02);
   const leftEye = ellipse([33, 133, 159, 145], 1.18, 1.5);
   const rightEye = ellipse([263, 362, 386, 374], 1.18, 1.5);
-  const mouth = ellipse([61, 291, 0, 17, 13, 14], 1.15, 1.25);
+  const mouth = ellipse([...BEAUTY_LIP_CONTOUR], 1.15, 1.25);
   if (!face || !leftEye || !rightEye || !mouth) return null;
-  return { face, leftEye, rightEye, mouth, rotation: [frame.right.x, frame.right.y] as const };
+  const mouthContour = new Float32Array(BEAUTY_LIP_CONTOUR.flatMap(id => [
+    points[id].x * width, points[id].y * height,
+  ]));
+  return {
+    face, leftEye, rightEye, mouth, mouthContour,
+    mouthFeather: Math.max(.75, frame.height * .002),
+    rotation: [frame.right.x, frame.right.y] as const,
+  };
 }

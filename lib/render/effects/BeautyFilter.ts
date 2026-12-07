@@ -1,5 +1,5 @@
 import type { RenderLandmark } from "@/lib/render/landmarks";
-import { beautyRegions } from "./beautyRegions";
+import { BEAUTY_LIP_CONTOUR, beautyRegions } from "./beautyRegions";
 
 /**
  * BeautyFilter - WebGL-based real-time facial beauty pass
@@ -68,12 +68,40 @@ const fragmentShader = `
   uniform vec4 uLeftEye;
   uniform vec4 uRightEye;
   uniform vec4 uMouth;
+  uniform vec2 uMouthContour[${BEAUTY_LIP_CONTOUR.length}];
+  uniform float uMouthFeather;
   uniform vec2 uFaceRotation;
 
   float regionMask(vec4 ellipse, float inner) {
     vec2 p = vTexCoord / uTexelSize - ellipse.xy;
     vec2 local = vec2(dot(p, uFaceRotation), dot(p, vec2(-uFaceRotation.y, uFaceRotation.x)));
     return 1.0 - smoothstep(inner, 1.0, length(local / ellipse.zw));
+  }
+
+  float mouthProtection() {
+    vec2 p = vTexCoord / uTexelSize;
+    vec2 delta = p - uMouth.xy;
+    vec2 local = vec2(dot(delta, uFaceRotation), dot(delta, vec2(-uFaceRotation.y, uFaceRotation.x)));
+    // The ellipse is only a conservative bounding box for the cheap reject.
+    // Protection follows the real lip contour, not an oval of untreated skin.
+    if (any(greaterThan(abs(local), uMouth.zw + vec2(uMouthFeather)))) return 0.0;
+    float distanceSquared = 1.0e12;
+    bool inside = false;
+    vec2 a = uMouthContour[${BEAUTY_LIP_CONTOUR.length - 1}];
+    for (int i = 0; i < ${BEAUTY_LIP_CONTOUR.length}; i++) {
+      vec2 b = uMouthContour[i];
+      vec2 edge = b - a;
+      vec2 relative = p - a;
+      vec2 nearest = relative - edge * clamp(dot(relative, edge) / max(dot(edge, edge), 0.0001), 0.0, 1.0);
+      distanceSquared = min(distanceSquared, dot(nearest, nearest));
+      if ((a.y > p.y) != (b.y > p.y)) {
+        float crossingX = a.x + edge.x * (p.y - a.y) / edge.y;
+        if (p.x < crossingX) inside = !inside;
+      }
+      a = b;
+    }
+    float signedDistance = sqrt(distanceSquared) * (inside ? -1.0 : 1.0);
+    return 1.0 - smoothstep(-uMouthFeather, uMouthFeather, signedDistance);
   }
 
   // Convert RGB to luminance (perceptually accurate, skin texture weighted)
@@ -151,8 +179,10 @@ const fragmentShader = `
       gl_FragColor = vec4(centerColor * gain, alpha);
       return;
     }
-    float features = max(max(regionMask(uLeftEye, 0.72), regionMask(uRightEye, 0.72)), regionMask(uMouth, 0.82));
-    float faceMask = uFaceEnabled * regionMask(uFace, 0.72) * (1.0 - features);
+    float faceMask = uFaceEnabled * regionMask(uFace, 0.72);
+    if (faceMask <= 0.0) { gl_FragColor = centerSample; return; }
+    float features = max(max(regionMask(uLeftEye, 0.72), regionMask(uRightEye, 0.72)), mouthProtection());
+    faceMask *= 1.0 - features;
     if (faceMask <= 0.0) { gl_FragColor = centerSample; return; }
     float centerLum = getLuminance(centerColor);
 
@@ -515,6 +545,10 @@ export class BeautyFilter {
       ["uRightEye", regions?.rightEye], ["uMouth", regions?.mouth],
     ] as const) {
       this.gl.uniform4f(this.gl.getUniformLocation(this.program, name), ...(region ?? [0, 0, 1, 1] as const));
+    }
+    if (regions) {
+      this.gl.uniform2fv(this.gl.getUniformLocation(this.program, "uMouthContour[0]"), regions.mouthContour);
+      this.gl.uniform1f(this.gl.getUniformLocation(this.program, "uMouthFeather"), regions.mouthFeather);
     }
     this.gl.uniform2f(this.gl.getUniformLocation(this.program, "uFaceRotation"), ...(regions?.rotation ?? [1, 0] as const));
 
