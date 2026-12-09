@@ -1,6 +1,6 @@
 # Pendientes del try-on
 
-Actualizado: 7 de diciembre de 2026. **La corrección de la sombra peribucal está desplegada en Tryon LIVE para pruebas**, con la revisión `idony-tryon-preview-d7448804cfd1` y el commit de código `d744880`. Se han verificado el dominio `tryon.idonycosmetics.com`, el mismo JavaScript de la revisión candidata y la selección de los 12 tonos. Marketing ha enviado una nueva revisión del 4/12, recibida el 7/12 y recogida a continuación. La aceptación visual de Ethereal sigue pendiente.
+Actualizado: 9 de diciembre de 2026. La ronda del 4/12 está implementada, verificada en DEV y desplegada en una sola revisión de Tryon LIVE (`idony-tryon-preview-c73cc762b882`). La aceptación visual en móvil sigue pendiente, incluida la corrección de Ethereal.
 
 **Flujo acordado después de este despliegue:** corregir y probar los efectos uno a uno en **DEV**. No realizar más despliegues intermedios; publicar el conjunto cuando estén terminadas las correcciones. El despliegue de Ethereal acababa de completarse al recibir esta instrucción. No se ha publicado ningún tema de Shopify.
 
@@ -18,7 +18,17 @@ Fuente: dos notas de voz transcritas localmente y seis capturas. Las valoracione
 | **Lip Bloom Oil & Tint** | Se ve muy bien; el borde ya está suavizado, sin aspecto anguloso. | Conservar el acabado y el borde actuales. **Solo Clover Club necesita verse un poco más claro**; no aplicar una corrección global a los tres tonos. |
 | **Lip Grace Lipstick** | Persisten bordes angulosos que endurecen el resultado y colores demasiado oscuros. | Suavizar el contorno y revisar la luminosidad de los tonos. Marketing propone **dejarlo para el final**. El audio no identifica tonos concretos. |
 
-### Criterios para la siguiente iteración
+### Implementación y criterios de aceptación
+
+Implementación verificada el 9/12 (`c73cc76`):
+
+- Temptation y Chelsea: menor depósito en el pómulo con el mismo color. Ibiza idéntico píxel a píxel en la comparación.
+- Sugar Cane: depósito más bajo en el eje del rostro y menos intenso, limitado a los pómulos.
+- Clover Club: calibración más clara dentro del material 3D. Barbados y Ruby Vice idénticos píxel a píxel en la comparación.
+- Lip Grace: transición más suave en el contorno, calibración de luminosidad por tono y protección de la cavidad al entreabrir la boca. Se conserva la ganancia de pigmento y el seguimiento existente.
+- Verificado sobre el mismo fotograma antes y después, con pruebas de boca abierta e inclinación, regresión de Ethereal, compilación Webpack, TypeScript y selección exacta de los 12 tonos en DEV.
+
+Los siguientes puntos conservan los criterios de aceptación para la revisión en móvil.
 
 - [ ] Ethereal: resolver la sombra peribucal sin perder la luz ni el acabado que marketing ya valora bien. Separar la observación de su causa; no atribuirla al beauty, la máscara de boca o el pigmento sin una comparación del mismo fotograma.
 - [ ] Flush y Chelsea: reducir cobertura/intensidad para revelar más piel, conservando el matiz de referencia y sin tocar el resultado de Ibiza. Validar cada producto por separado.

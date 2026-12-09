@@ -81,3 +81,17 @@ Alex then requested that the remaining products be corrected and tested one at a
 time in DEV, with a combined deployment after those corrections. This request
 arrived just after the Ethereal release completed. Do not deploy further
 intermediate corrections during that review cycle.
+
+## Combined December marketing review · 9 December 2026
+
+- Runtime source commit: `c73cc762b882`.
+- Serving revision (100%): `idony-tryon-preview-c73cc762b882`.
+- Previous revision for rollback: `idony-tryon-preview-d7448804cfd1`.
+- Cloud Build: `c08ab2a2-ee75-4b94-871b-080a7edd23a8` (`europe-west1`), successful.
+- Container image digest: `sha256:67d722a163fe0ae61b05d90deb14f58a25caa42662f25b924f02b34aa6a87967`.
+- Candidate and public domain both serve `page-bf1947fd0d52ce79.js`, SHA256
+  `fb465ac192c657474a561c31fe65a8b7a1eb2d4b92d06a1d7844ba72ac953151`.
+- All 12 Shopify variants resolved to the exact requested shade in DEV,
+  candidate and LIVE. Local frame comparisons, renderer checks and a clean
+  Webpack/TypeScript build passed. Mobile visual acceptance remains open.
+- Traffic snapshots: `/tmp/idony-preview.bqcbyg`. No Shopify theme was published.
