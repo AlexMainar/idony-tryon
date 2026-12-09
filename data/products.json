@@ -11,11 +11,11 @@
         "cheek": {
           "veil": {
             "color": "#bb465c",
-            "strength": 0.28
+            "strength": 0.21
           },
           "body": {
             "color": "#bb465c",
-            "strength": 0.18
+            "strength": 0.11
           }
         }
       }
@@ -210,7 +210,7 @@
         "cheek": {
           "veil": {
             "color": "#8c5145",
-            "strength": 0.1,
+            "strength": 0.08,
             "response_floor": 0.62,
             "response_influence": 0.04,
             "chroma_strength": 0.38,
@@ -219,7 +219,7 @@
           },
           "body": {
             "color": "#8c5145",
-            "strength": 0.25,
+            "strength": 0.17,
             "response_floor": 0.48,
             "response_influence": 0.16,
             "chroma_strength": 0.88,
@@ -228,7 +228,7 @@
           },
           "contour": {
             "color": "#8c5145",
-            "strength": 0.07,
+            "strength": 0.045,
             "response_floor": 0.6,
             "response_influence": 0.14,
             "chroma_strength": 0.92,
@@ -431,11 +431,11 @@
         "cheek": {
           "veil": {
             "color": "#ae4468",
-            "strength": 0.28
+            "strength": 0.22
           },
           "body": {
             "color": "#ae4468",
-            "strength": 0.18
+            "strength": 0.12
           }
         }
       }

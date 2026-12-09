@@ -816,6 +816,7 @@ const renderCheekBronzerDeposit = (
   const innerX = side < 0 ? built.maxX : built.minX;
   const placement = frame ? cheekPlacement(built.points, frame, "bronzer") : null;
   const rotation = placement?.rotation ?? (side < 0 ? 0.38 : -0.38);
+  const centerY = placement?.centerY ?? lerp(built.minY, built.maxY, 0.60);
   const opacityScale = getBronzerOpacityScale(baseOpacity);
   const productColor = productData.color;
   const veilLayer = resolveOpticalLayer(productData, "cheek", "veil", {
@@ -843,7 +844,7 @@ const renderCheekBronzerDeposit = (
     [
       {
         centerX: placement?.centerX ?? lerp(innerX, outerX, 0.54),
-        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.48),
+        centerY,
         radiusX: (placement?.width ?? built.areaWidth) * 0.76,
         radiusY: (placement?.height ?? built.areaHeight) * 0.3,
         lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.38,
@@ -862,7 +863,7 @@ const renderCheekBronzerDeposit = (
     [
       {
         centerX: placement?.centerX ?? lerp(innerX, outerX, 0.58),
-        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.48),
+        centerY,
         radiusX: (placement?.width ?? built.areaWidth) * 0.72,
         radiusY: (placement?.height ?? built.areaHeight) * 0.24,
         lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.32,
@@ -881,7 +882,7 @@ const renderCheekBronzerDeposit = (
     [
       {
         centerX: placement?.centerX ?? lerp(innerX, outerX, 0.68),
-        centerY: placement?.centerY ?? lerp(built.minY, built.maxY, 0.5),
+        centerY,
         radiusX: (placement?.width ?? built.areaWidth) * 0.42,
         radiusY: (placement?.height ?? built.areaHeight) * 0.24,
         lowerRadiusY: (placement?.height ?? built.areaHeight) * 0.3,

@@ -45,7 +45,7 @@ for (const mode of ['desktop', 'mobile']) {
     assert.equal(renderCalls[0][0], expected, id);
   }
 }
-for (const [id, color] of [['clover_club', '#bd4f59'], ['barbados', '#a05043'], ['ruby_vice', '#d5143c']]) {
+for (const [id, color] of [['clover_club', '#c25d66'], ['barbados', '#a05043'], ['ruby_vice', '#d5143c']]) {
   assert.equal(getLipOilColor(catalog['lip_bloom_' + id]), color);
 }
 assert.throws(() => applyTone(ctx, [], catalog.lip_bloom_clover_club, 960, 720, () => ''), /3D/);

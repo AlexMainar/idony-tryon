@@ -38,7 +38,8 @@ export function cheekPlacement(points: Point[], frame: FaceFrame, kind: "blush" 
   const outer = side < 0 ? minX : maxX, inner = side < 0 ? maxX : minX;
   const x = inner + (outer - inner) * .56;
   // Move the deposit from the infraorbital band to the central cheek/zygoma.
-  const y = minY + height * .55 + frame.height * (kind === "flush" ? .045 : .03);
+  const drop = { blush: .03, flush: .045, bronzer: .055 }[kind];
+  const y = minY + height * .55 + frame.height * drop;
   return {
     centerX: frame.origin.x + x * frame.right.x + y * frame.down.x,
     centerY: frame.origin.y + x * frame.right.y + y * frame.down.y,

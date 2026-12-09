@@ -19,8 +19,6 @@ type LipGraceProfile = {
   toneColor?: string;
   coreOpacity: number;
   coreAlpha: number;
-  featherOpacity: number;
-  featherAlpha: number;
   satinAlpha: number;
   cornerShiftScale: number;
   coverageScaleX: number;
@@ -31,8 +29,6 @@ type LipGraceProfile = {
 const DEFAULT_LIP_GRACE_PROFILE: LipGraceProfile = {
   coreOpacity: 0.68,
   coreAlpha: 0.88,
-  featherOpacity: 0.52,
-  featherAlpha: 0.38,
   satinAlpha: 0.025,
   cornerShiftScale: 0.44,
   coverageScaleX: 1.002,
@@ -42,19 +38,19 @@ const DEFAULT_LIP_GRACE_PROFILE: LipGraceProfile = {
 
 const LIP_GRACE_PROFILES: Record<string, Partial<LipGraceProfile>> = {
   "Lip Grace Stick - Twilight Zone": {
-    toneColor: "#b75a76",
+    toneColor: "#bc667f",
     coreOpacity: 0.72,
     coreAlpha: 0.9,
-    featherOpacity: 0.56,
     satinAlpha: 0.028,
   },
   "Lip Grace Stick - Mystique Girl": {
+    toneColor: "#c93441",
     coreOpacity: 0.58,
     coreAlpha: 0.78,
-    featherOpacity: 0.46,
-    featherAlpha: 0.32,
     satinAlpha: 0.09,
   },
+  "Lip Grace Stick - Peach Cosmo": { toneColor: "#b67770" },
+  "Lip Grace Stick - Kalahari": { toneColor: "#be6267" },
 };
 
 const lipLocalShapeCache = new Map<string, LipLocalPoint[]>();
@@ -94,9 +90,27 @@ function toPoint(
   return { x: point.x * width, y: point.y * height };
 }
 
-function buildClosedPath(points: Point[]) {
+function buildClosedPath(points: Point[], roundCorners = false) {
   const path = new Path2D();
   if (!points.length) return path;
+  if (roundCorners && points.length >= 3) {
+    // Round only the joins. Keeping the rest of each segment preserves the
+    // cupid's bow and the corners located by the tracker.
+    const round = 0.22;
+    const between = (a: Point, b: Point) => ({
+      x: lerp(a.x, b.x, round),
+      y: lerp(a.y, b.y, round),
+    });
+    points.forEach((point, index) => {
+      const start = between(point, points[(index + points.length - 1) % points.length]);
+      const end = between(point, points[(index + 1) % points.length]);
+      if (index === 0) path.moveTo(start.x, start.y);
+      else path.lineTo(start.x, start.y);
+      path.quadraticCurveTo(point.x, point.y, end.x, end.y);
+    });
+    path.closePath();
+    return path;
+  }
   path.moveTo(points[0].x, points[0].y);
   for (let i = 1; i < points.length; i += 1) {
     path.lineTo(points[i].x, points[i].y);
@@ -358,11 +372,14 @@ export function renderLipGrace(
     innerPoints.push(point);
   }
 
-  const lipWidth = Math.max(1, maxX - minX);
   const lipHeight = Math.max(1, maxY - minY);
   const upper13 = toPoint(landmarks, 13, width, height);
   const lower14 = toPoint(landmarks, 14, width, height);
-  const mouthGap = upper13 && lower14 ? Math.abs(lower14.y - upper13.y) : 0;
+  const mouthAxis = buildLipFrame(outerPoints, lipHeight);
+  const mouthGap = upper13 && lower14
+    ? Math.abs((lower14.x - upper13.x) * (mouthAxis?.normalX ?? 0)
+      + (lower14.y - upper13.y) * (mouthAxis?.normalY ?? 1))
+    : 0;
   const openness = clamp01(mouthGap / Math.max(1, lipHeight * 0.52));
   const widenedOuterPoints = widenOuterCorners(
     outerPoints,
@@ -397,42 +414,36 @@ export function renderLipGrace(
     [0, innerSplit]
   );
   const shouldCutMouthCavity =
-    innerPoints.length >= 3 && openness > 0.86 && mouthGap > lipHeight * 0.56;
+    innerPoints.length >= 3 && mouthGap > 1;
   const renderMinX = Math.min(...coverageOuterPoints.map((p) => p.x));
   const renderMaxX = Math.max(...coverageOuterPoints.map((p) => p.x));
   const renderLipWidth = Math.max(1, renderMaxX - renderMinX);
-  const featherPx = Math.max(1.35, Math.min(3.4, renderLipWidth * 0.028));
+  const trackedWidth = mouthAxis ? mouthAxis.halfWidth * 2 : renderLipWidth;
+  const featherPx = Math.max(0.9, Math.min(2.4, trackedWidth * 0.015));
 
   const coreColor = hexToRgba(
     toneColor,
-    // Calibrate final coverage once. The previous colour alpha was multiplied
-    // by coreAlpha a second time, leaving only 32–45% effective pigment.
     Math.min(1, productData.opacity * profile.coreOpacity * profile.coreAlpha * LIP_GRACE_PIGMENT_GAIN)
   );
-  const featherFillColor = hexToRgba(
-    toneColor,
-    Math.min(1, productData.opacity * profile.featherOpacity)
-  );
 
-  const outerPath = buildClosedPath(coverageOuterPoints);
+  const outerPath = buildClosedPath(coverageOuterPoints, true);
   const innerPath = shouldCutMouthCavity ? buildClosedPath(stabilizedInnerPoints) : null;
   const combined = new Path2D();
   combined.addPath(outerPath);
   if (innerPath) combined.addPath(innerPath);
 
   ctx.save();
+  ctx.clip(combined, "evenodd");
   ctx.globalCompositeOperation = "multiply";
   ctx.globalAlpha = 1;
-  ctx.fillStyle = coreColor;
-  ctx.fill(combined, "evenodd");
-  ctx.restore();
-
-  ctx.save();
-  ctx.clip(combined, "evenodd");
-  ctx.globalCompositeOperation = "soft-light";
-  ctx.globalAlpha = profile.featherAlpha;
-  ctx.filter = `blur(${featherPx * 1.05}px)`;
-  ctx.fillStyle = featherFillColor;
+  // Draw only the blurred copy, clipped to the lips. Canvas shadows work
+  // on WebKit as well and avoid a pixel readback on every camera frame.
+  const shadowOffset = width + featherPx * 6;
+  ctx.shadowOffsetX = shadowOffset;
+  ctx.shadowBlur = featherPx * 2;
+  ctx.shadowColor = coreColor;
+  ctx.fillStyle = "#000";
+  ctx.translate(-shadowOffset, 0);
   ctx.fill(combined, "evenodd");
   ctx.restore();
 
@@ -462,16 +473,6 @@ export function renderLipGrace(
     );
     ctx.restore();
   }
-
-  const grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, 250);
-  grad.addColorStop(0, "transparent");
-  grad.addColorStop(1, "rgba(0,0,0,0.15)");
-  ctx.save();
-  ctx.globalCompositeOperation = "multiply";
-  ctx.globalAlpha = 0.12;
-  ctx.fillStyle = grad;
-  ctx.fill(combined);
-  ctx.restore();
 
   if (shouldShowLipMaskDebug()) {
     ctx.save();
